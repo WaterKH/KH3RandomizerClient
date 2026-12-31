@@ -1558,6 +1558,12 @@
     <Content Include="Content\Maps\ew\umap\ew_01\QoL_BigSix.umap">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Content\Maps\StationOfAwakening\umap\StationOfAwakening.uexp">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Maps\StationOfAwakening\umap\StationOfAwakening.umap">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="Content\Maps\ew\umap\ew_01\QoL_Maps.uexp">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

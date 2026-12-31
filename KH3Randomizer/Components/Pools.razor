@@ -132,6 +132,41 @@
 
         <hr />
 
+        @if (this.StartingChoices != null)
+        {
+            <h3>Starting Choices</h3>
+
+            <div class="row">
+                @foreach (var (name, options) in this.RandomizerService.StartingChoiceOptions)
+                {
+                    <div class="col-md-4" style="margin: 15px 0px;">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label style="margin-top: 5px;"><b>@name</b></label>
+                            </div>
+                            <div class="col-md-1">
+                                <Tooltip Text="@this.startingChoiceDescriptions[name]">
+                                    <i class="bi bi-question-circle" style="font-size: 1.2rem; color: #0081ff; padding-right: 5px;"></i>
+                                </Tooltip>
+                            </div>
+                            <div class="col-md-8">
+                                <div style="display: inline-flex; float: right;">
+                                    @foreach (var option in options)
+                                    {
+                                        <button class="@(option == options.First() ? "kh-left-switch" : option == options.Last() ? "kh-right-switch" : "kh-center-switch") @(this.StartingChoices[name] == option ? "kh-switch-active" : "")" @onclick="@(() => { this.StartingChoices[name] = option; })">
+                                            @option
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <hr />
+        }
+
         <h3>Stat Pools</h3>
 
         <div class="row">
@@ -383,6 +418,7 @@
     [Parameter] public bool IsPlando { get; set; }
     [Parameter] public bool IsSpoilerLog { get; set; } = false;
     [Parameter] public float EXPMultiplier { get; set; }
+    [Parameter] public Dictionary<string, string> StartingChoices { get; set; }
     [Parameter] public string CurrentSeed { get; set; }
 
     private RandomizeOptionEnum randomizeOption { get; set; } = RandomizeOptionEnum.None;
@@ -401,6 +437,13 @@
     private int remainingReplaceVanillaCount = 0;
 
     private float expMultiplier = 1.0f;
+
+    private Dictionary<string, string> startingChoiceDescriptions = new Dictionary<string, string>
+{
+        { "Starting Path", "The path you'd normally pick at the start of the game. Sets Sora's starting growth." },
+        { "Level Up Route", "The desire you'd normally pick at the start of the game. Sets which level up rewards you get." },
+        { "Codes", "EZ is for an easier adventure, PRO is for a more challenging one and None is the usual game." }
+    };
 
     private Dictionary<string, string> exceptionDescriptions = new Dictionary<string, string>
 {

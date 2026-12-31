@@ -190,6 +190,14 @@ namespace KH3Randomizer.Data
             { "Food Effect Stats", new Tuple<int, int>(0, 6) }
         };
 
+        // The first two are in the same order as the game's own enums, as the index gets written into the seed
+        public readonly Dictionary<string, string[]> StartingChoiceOptions = new()
+        {
+            { "Starting Path", new[] { "Warrior", "Mystic", "Guardian" } },
+            { "Level Up Route", new[] { "Wisdom", "Vitality", "Balance" } },
+            { "Codes", new[] { "None", "EZ", "PRO" } }
+        };
+
         // It looks like there are issues when processing limiters/exceptions/cleaning up
         // This is to stop from swapping into pools that have been cleaned
         private List<string> BlockedCategories = new List<string>() { };
@@ -2688,6 +2696,9 @@ namespace KH3Randomizer.Data
 
             await Task.WhenAll(tasks.ToArray());
 
+            foreach (var (filePathAndName, data) in this.GenerateStationOfAwakening(poolConfiguration.StartingChoices))
+                qolDataTable[filePathAndName] = data;
+
             var zipArchive = this.CreateZipArchive(currentSeed, dataTables, enemies, bosses, partyMembers, poolConfiguration.Selections, modifications, poolConfiguration.Exceptions, poolConfiguration.Limiters, hintResults, hintDataTable, qolDataTable, clearConditionsDataTable, pandorasPowerKeyblade);
 
             return zipArchive;
@@ -2714,6 +2725,36 @@ namespace KH3Randomizer.Data
 
             //return new List<byte[]> { this.GetFile(pakFile), this.GetFile(@$"{pakPath}/SpoilerLog.json") };
         }
+
+        // This is the GoA pak's (release1.3.5) Station of Awakening with its blueprint edited to apply these choices and go straight to the GoA.
+        // The offsets are where each choice sits in that blueprint, so they only work with this exact .uexp.
+        public Dictionary<string, List<byte>> GenerateStationOfAwakening(Dictionary<string, string> startingChoices)
+        {
+            const string path = "Content/Maps/StationOfAwakening/umap/StationOfAwakening";
+            const byte scriptTrue = 0x27, scriptFalse = 0x28;
+
+            var map = File.ReadAllBytes(Path.Combine(Environment.CurrentDirectory, $"{path}.umap"));
+            var script = File.ReadAllBytes(Path.Combine(Environment.CurrentDirectory, $"{path}.uexp"));
+
+            // checked so an unknown value from an edited config fails here instead of making a broken seed
+            byte IndexOf(string choice) => checked((byte)Array.IndexOf(this.StartingChoiceOptions[choice], startingChoices[choice]));
+
+            var codes = IndexOf("Codes");
+
+            script[0x55C] = IndexOf("Starting Path");
+            script[0x576] = IndexOf("Level Up Route");
+            script[0x58B] = codes == 1 ? scriptTrue : scriptFalse;
+            script[0x5A0] = codes == 2 ? scriptTrue : scriptFalse;
+
+            return new()
+            {
+                { $"KINGDOM HEARTS III/{path}.umap", map.ToList() },
+                { $"KINGDOM HEARTS III/{path}.uexp", script.ToList() }
+            };
+        }
+
+        // The GoA pak ends in _99_P and has its own Station of Awakening, so the seed needs a higher number for its one to load
+        public string GetSeedFileName(string seed) => $"pakchunk99-randomizer-{seed}_100_P.zip";
 
         public byte[] CreateZipArchive(string randomSeed, Dictionary<string, List<byte>> dataTables,
                                        Dictionary<string, List<byte>> enemies, Dictionary<string, List<byte>> bosses, Dictionary<string, List<byte>> partyMembers,

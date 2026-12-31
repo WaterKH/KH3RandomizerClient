@@ -15,7 +15,7 @@
     @if (this.currentSection == "Pools")
     {
         <Pools ContinueTo="@(() => ContinueTo("QoL"))" AvailablePools="@this.availablePools" IsPlando="@this.IsPlando" CurrentSeed="@this.CurrentSeed"
-               Exceptions="@this.exceptions" Limiters="@this.limiters" EXPMultiplier="@this.expMultiplier"
+               Exceptions="@this.exceptions" Limiters="@this.limiters" EXPMultiplier="@this.expMultiplier" StartingChoices="@this.startingChoices"
                UpdateAvailablePools="@(pools => UpdateAvailablePools(pools))" UpdatePlando="@(isPlando => UpdatePlandoOption(isPlando))"
                UpdateRandomizedOptions="@(randOptions => UpdateRandomizedOptions(randOptions))"
                UpdateRandomizedEnemies="@(randEnemies => UpdateRandomizedEnemies(randEnemies))" UpdateRandomizedBosses="@(randBosses => UpdateRandomizedBosses(randBosses))"
@@ -57,7 +57,7 @@
     else if (this.currentSection == "Review")
     {
         <Review BackTo="@(() => BackTo(this.IsPlando ? "Options" : "Clear Conditions"))" CurrentSeed="@this.CurrentSeed" IsPlando="@this.IsPlando"
-                AvailablePools="@this.availablePools" EXPMultiplier="@this.expMultiplier" Exceptions="@this.exceptions" Limiters="@this.limiters" Modifications="@this.modifications"
+                AvailablePools="@this.availablePools" EXPMultiplier="@this.expMultiplier" StartingChoices="@this.startingChoices" Exceptions="@this.exceptions" Limiters="@this.limiters" Modifications="@this.modifications"
                 ImportantChecks="@this.importantChecks" HintSelectionType="@this.hintSelectionType"
                 AvailableQualityOfLifeSettings="@this.availableQualityOfLifeOptions"
                 ClearConditions="@this.clearConditions" ClearConditionSelectionType="@this.selectedClearConditionType">
@@ -99,6 +99,8 @@
     };
 
     private float expMultiplier { get; set; } = 1.0f;
+
+    private Dictionary<string, string> startingChoices = new Pool().StartingChoices;
 
     private Dictionary<string, bool> exceptions = new Dictionary<string, bool>
 {
@@ -411,7 +413,8 @@
             Selections = this.availablePools,
             Exceptions = this.exceptions,
             Limiters = this.limiters,
-            EXPMultiplier = this.expMultiplier
+            EXPMultiplier = this.expMultiplier,
+            StartingChoices = this.startingChoices
         };
 
         await this.localStorage.SetItemAsync(saveName, pool);
@@ -463,6 +466,7 @@
             this.UpdateExceptions(pool.Exceptions);
             this.UpdateEXPMultiplier(pool.EXPMultiplier);
             this.UpdateLimiters(pool.Limiters);
+            this.startingChoices = pool.StartingChoices;
         }
         else if (section == "QoL")
         {

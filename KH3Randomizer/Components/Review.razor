@@ -24,6 +24,10 @@
             </div>
 
             <div class="review-content">
+                @foreach (var (name, value) in this.StartingChoices)
+                {
+                    <span class="sub-option-bubble" style="background: #56adff;">@name: @value</span>
+                }
             </div>
         </div>
 
@@ -256,6 +260,7 @@
 
     [Parameter] public Dictionary<string, RandomizeOptionEnum> AvailablePools { get; set; }
     [Parameter] public float EXPMultiplier { get; set; }
+    [Parameter] public Dictionary<string, string> StartingChoices { get; set; }
     [Parameter] public Dictionary<string, bool> Exceptions { get; set; }
     [Parameter] public Dictionary<string, int> Limiters { get; set; }
     [Parameter] public List<Tuple<Option, Option>> Modifications { get; set; }
@@ -323,7 +328,8 @@
             Selections = this.AvailablePools,
             Exceptions = this.Exceptions,
             Limiters = this.Limiters,
-            EXPMultiplier = this.EXPMultiplier
+            EXPMultiplier = this.EXPMultiplier,
+            StartingChoices = this.StartingChoices
         };
 
         var qolConfiguration = new QoL
@@ -346,7 +352,7 @@
         // Generate Randomized Seed
         var file = await this.RandomizerService.GenerateRandomizerSeed(this.CurrentSeed, poolConfiguration, qolConfiguration, hintConfiguration, clearConditionConfiguration, this.Modifications);
 
-        await js.InvokeAsync<object>("saveAsFile", "pakchunk99-randomizer-" + this.CurrentSeed + ".zip", Convert.ToBase64String(file));
+        await js.InvokeAsync<object>("saveAsFile", this.RandomizerService.GetSeedFileName(this.CurrentSeed), Convert.ToBase64String(file));
         //await js.InvokeAsync<object>("saveAsFile", "pakchunk99-randomizer-" + this.CurrentSeed + ".pak", Convert.ToBase64String(files[0]));
         //await js.InvokeAsync<object>("saveAsFile", "SpoilerLog-" + this.CurrentSeed + ".json", Convert.ToBase64String(files[1]));
 

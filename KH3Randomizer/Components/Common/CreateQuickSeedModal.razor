@@ -109,7 +109,7 @@
         // Generate Randomized Seed
         var file = await this.RandomizerService.GenerateRandomizerSeed(this.currentSeed, poolConfiguration, qolConfiguration, hintConfiguration, clearConditionConfiguration, modifications);
 
-        await js.InvokeAsync<object>("saveAsFile", "pakchunk99-randomizer-" + this.currentSeed + ".zip", Convert.ToBase64String(file));
+        await js.InvokeAsync<object>("saveAsFile", this.RandomizerService.GetSeedFileName(this.currentSeed), Convert.ToBase64String(file));
         //await js.InvokeAsync<object>("saveAsFile", "pakchunk99-randomizer-" + this.currentSeed + ".pak", Convert.ToBase64String(files[0]));
         //await js.InvokeAsync<object>("saveAsFile", "SpoilerLog-" + this.currentSeed + ".json", Convert.ToBase64String(files[1]));
 
